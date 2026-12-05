@@ -1,12 +1,14 @@
 # 📄 PDF Object Remover
 
-[![Python Version](https://img.shields.io/badge/python-3.7%2B-blue.svg)](https://www.python.org/downloads/)
+[![Python Version](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](https://github.com/Profhameed/pdf-object-remover)
 
 A powerful, user-friendly desktop application for removing unwanted objects from PDF files. Remove watermarks, images, text, and other elements with precision using an intuitive graphical interface.
 
 ## ✨ Features
+
+- Polished cross-platform desktop interface with native system file dialogs
 
 ### 🎯 **Intelligent Object Detection**
 - Automatically detects and lists all objects on each page
@@ -33,8 +35,8 @@ Two powerful removal modes:
 - **Auto-fit Mode**: Reset zoom to fit page to window
 
 ### 💾 **Safe Editing**
-- Non-destructive editing (original file remains unchanged)
-- "Save As" feature to create modified copies
+- Saves the modified PDF to its original location
+- Creates a `*.original.pdf` backup before the first save; confirms before replacing an existing backup
 - Optimized output with compression and cleanup
 
 ## 🚀 Quick Start
@@ -50,7 +52,7 @@ Two powerful removal modes:
 ### 🐍 Option 2: Run from Source (All Platforms)
 
 **Prerequisites:**
-- Python 3.7 or higher
+- Python 3.9 or higher
 - pip (Python package manager)
 
 **Installation:**
@@ -73,13 +75,13 @@ Two powerful removal modes:
 
 ## 📖 Usage
 
-1. **Upload a PDF**: Click "Upload PDF" and select your file
+1. **Open a PDF**: Click "Open PDF" and select your file
 2. **Navigate**: Browse through pages using the navigation controls
 3. **Zoom**: Use the zoom slider to zoom in/out, click and drag to pan when zoomed
 4. **Configure Removal**: Set removal options (all pages vs current page, text removal mode)
 5. **Select Objects**: Click on any object in the list to highlight it on the page
 6. **Remove**: Click "Remove Selected Object" to remove based on your settings
-7. **Save**: Use "Save As..." to export your modified PDF
+7. **Save**: Click "Save File" to replace the loaded PDF; its original is backed up as `*.original.pdf`
 
 ### Example Use Cases
 
@@ -108,8 +110,7 @@ Removal Options Panel - Configure Settings
 ### Built With
 
 - **[PyMuPDF (fitz)](https://pymupdf.readthedocs.io/)** - High-performance PDF manipulation
-- **[Pillow (PIL)](https://python-pillow.org/)** - Image processing
-- **[Tkinter](https://docs.python.org/3/library/tkinter.html)** - Cross-platform GUI
+- **[PySide6](https://doc.qt.io/qtforpython-6/)** - Cross-platform desktop GUI
 
 ### Key Features
 
@@ -122,10 +123,8 @@ Removal Options Panel - Configure Settings
 
 ```
 PyMuPDF>=1.23.0
-Pillow>=10.0.0
+PySide6>=6.5.0
 ```
-
-> **Note**: Tkinter usually comes pre-installed with Python. If not, install it via your system's package manager.
 
 ## 🤝 Contributing
 
