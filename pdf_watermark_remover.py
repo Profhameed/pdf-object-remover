@@ -5,11 +5,12 @@ import sys
 import tempfile
 
 import fitz
-from PySide6.QtCore import QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QAction, QColor, QImage, QIntValidator, QKeySequence, QPainter, QPen, QPixmap
+from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtGui import QAction, QImage, QIntValidator, QKeySequence, QPainter, QPalette, QPen, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
+    QFileDialog,
     QGraphicsRectItem,
     QGraphicsScene,
     QGraphicsSimpleTextItem,
@@ -56,126 +57,6 @@ class PDFImageRemover(QMainWindow):
         self.setWindowTitle("PDF Object Remover")
         self.resize(1280, 850)
         self.setMinimumSize(1000, 700)
-        self.setStyleSheet(
-            """
-            QMainWindow {
-                background: #f5f7fa;
-            }
-            QToolBar {
-                background: #ffffff;
-                border: none;
-                border-bottom: 1px solid #dfe3e8;
-                spacing: 6px;
-                padding: 8px 12px;
-            }
-            QToolButton {
-                color: #344054;
-                border: 1px solid transparent;
-                border-radius: 6px;
-                padding: 7px 10px;
-            }
-            QToolButton:hover {
-                background: #f2f4f7;
-                border-color: #e4e7ec;
-            }
-            QToolButton:pressed {
-                background: #e9edf2;
-            }
-            QToolButton:disabled {
-                color: #98a2b3;
-            }
-            QPushButton {
-                color: #344054;
-                background: #ffffff;
-                border: 1px solid #d0d5dd;
-                border-radius: 6px;
-                padding: 6px 11px;
-            }
-            QPushButton:hover {
-                background: #f8fafc;
-                border-color: #98a2b3;
-            }
-            QPushButton:pressed {
-                background: #eef2f6;
-            }
-            QPushButton:disabled {
-                color: #98a2b3;
-                background: #f8fafc;
-            }
-            QGroupBox {
-                color: #344054;
-                background: #ffffff;
-                border: 1px solid #e0e5ec;
-                border-radius: 8px;
-                margin-top: 12px;
-                padding: 12px 10px 10px;
-                font-weight: 600;
-            }
-            QGroupBox::title {
-                subcontrol-origin: margin;
-                left: 12px;
-                padding: 0 5px;
-            }
-            QCheckBox {
-                color: #344054;
-                spacing: 8px;
-            }
-            QLabel {
-                color: #475467;
-            }
-            QLineEdit {
-                color: #344054;
-                background: #ffffff;
-                border: 1px solid #d0d5dd;
-                border-radius: 5px;
-                padding: 5px;
-            }
-            QLineEdit:focus {
-                border-color: #528bff;
-            }
-            QTreeWidget {
-                color: #344054;
-                background: #ffffff;
-                alternate-background-color: #f8fafc;
-                border: 1px solid #e0e5ec;
-                border-radius: 5px;
-                outline: 0;
-            }
-            QTreeWidget::item {
-                padding: 5px 4px;
-                border-bottom: 1px solid #edf0f3;
-            }
-            QTreeWidget::item:selected {
-                color: #1d2939;
-                background: #e8f0fe;
-            }
-            QHeaderView::section {
-                color: #475467;
-                background: #f3f5f8;
-                border: none;
-                border-bottom: 1px solid #dfe3e8;
-                padding: 7px 6px;
-                font-weight: 600;
-            }
-            QStatusBar {
-                color: #667085;
-                background: #ffffff;
-                border-top: 1px solid #dfe3e8;
-            }
-            QSlider::groove:horizontal {
-                height: 4px;
-                background: #e4e7ec;
-                border-radius: 2px;
-            }
-            QSlider::handle:horizontal {
-                width: 14px;
-                margin: -5px 0;
-                background: #528bff;
-                border: 1px solid #3b73e6;
-                border-radius: 7px;
-            }
-            """
-        )
 
         self.doc = None
         self.filepath = None
@@ -206,14 +87,6 @@ class PDFImageRemover(QMainWindow):
         self.open_action.setShortcut(QKeySequence.StandardKey.Open)
         self.open_action.triggered.connect(self.upload_pdf)
 
-        self.remove_action = QAction(
-            style.standardIcon(QStyle.StandardPixmap.SP_TrashIcon),
-            "Remove Selected Object",
-            self,
-        )
-        self.remove_action.triggered.connect(self.remove_object)
-        self.remove_action.setEnabled(False)
-
         self.save_action = QAction(
             style.standardIcon(QStyle.StandardPixmap.SP_DialogSaveButton),
             "Save File",
@@ -232,11 +105,8 @@ class PDFImageRemover(QMainWindow):
     def _create_ui(self):
         toolbar = QToolBar("Document")
         toolbar.setMovable(False)
-        toolbar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        toolbar.setIconSize(QSize(18, 18))
         self.addToolBar(Qt.ToolBarArea.TopToolBarArea, toolbar)
         toolbar.addAction(self.open_action)
-        toolbar.addAction(self.remove_action)
         toolbar.addAction(self.save_action)
         toolbar.addSeparator()
 
@@ -277,7 +147,9 @@ class PDFImageRemover(QMainWindow):
         self.viewer.setScene(self.scene)
         self.viewer.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.viewer.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
-        self.viewer.setBackgroundBrush(QColor("#edf1f5"))
+        self.viewer.setBackgroundBrush(
+            self.palette().brush(QPalette.ColorRole.Base)
+        )
         self.viewer.resized.connect(self.on_view_resized)
         self.viewer.wheel_navigated.connect(self.on_mouse_wheel)
         viewer_layout.addWidget(self.viewer, 1)
@@ -352,12 +224,15 @@ class PDFImageRemover(QMainWindow):
         self.objects_tree.setColumnCount(2)
         self.objects_tree.setHeaderLabels(["Type", "Details"])
         self.objects_tree.setRootIsDecorated(False)
-        self.objects_tree.setAlternatingRowColors(True)
         self.objects_tree.setSelectionMode(QTreeWidget.SelectionMode.SingleSelection)
         self.objects_tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         self.objects_tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         self.objects_tree.currentItemChanged.connect(self.on_object_select)
         objects_layout.addWidget(self.objects_tree)
+        self.remove_button = QPushButton("Remove Selected Object")
+        self.remove_button.setEnabled(False)
+        self.remove_button.clicked.connect(self.remove_object)
+        objects_layout.addWidget(self.remove_button)
         side_layout.addWidget(objects_group, 1)
         splitter.addWidget(side_panel)
         splitter.setSizes([850, 360])
@@ -416,7 +291,7 @@ class PDFImageRemover(QMainWindow):
 
         self.objects_tree.clear()
         self.page_objects = []
-        self.remove_action.setEnabled(False)
+        self.remove_button.setEnabled(False)
         self.highlight_rect_item = None
 
         page = self.doc.load_page(self.current_page_num)
@@ -479,7 +354,10 @@ class PDFImageRemover(QMainWindow):
         page = self.doc.load_page(self.current_page_num)
 
         for img_info in page.get_images(full=True):
-            bbox = page.get_image_bbox(img_info)
+            image_rects = page.get_image_rects(img_info[0])
+            if not image_rects:
+                continue
+            bbox = image_rects[0]
             self._add_page_object(
                 {"type": "image", "bbox": bbox, "xref": img_info[0]},
                 "Image",
@@ -509,7 +387,7 @@ class PDFImageRemover(QMainWindow):
 
     def on_object_select(self, current, previous=None):
         if not current:
-            self.remove_action.setEnabled(False)
+            self.remove_button.setEnabled(False)
             return
 
         object_index = current.data(0, Qt.ItemDataRole.UserRole)
@@ -530,10 +408,11 @@ class PDFImageRemover(QMainWindow):
             rect.width,
             rect.height,
         )
-        self.highlight_rect_item.setPen(QPen(QColor("#e5484d"), 2))
+        highlight_color = self.palette().color(QPalette.ColorRole.Highlight)
+        self.highlight_rect_item.setPen(QPen(highlight_color, 2))
         self.highlight_rect_item.setZValue(1)
         self.scene.addItem(self.highlight_rect_item)
-        self.remove_action.setEnabled(obj.get("type") in {"image", "text", "vector"})
+        self.remove_button.setEnabled(obj.get("type") in {"image", "text", "vector"})
 
     def remove_object(self):
         item = self.objects_tree.currentItem()
